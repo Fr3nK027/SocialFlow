@@ -55,7 +55,7 @@ if (Test-Path $LocalPropsPath) {
     $SupabaseUrl = "https://$ProjectRef.supabase.co"
     $AnonKeyValue = if ($AnonKey) { $AnonKey } else { "TUO-ANON-KEY" }
     $SdkPath = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { "$env:LOCALAPPDATA\Android\Sdk" }
-    $SdkPath = $SdkPath -replace '\\', '\\'
+    $SdkPath = $SdkPath -replace '\\', '/'
     @"
 sdk.dir=$SdkPath
 SUPABASE_URL=$SupabaseUrl
