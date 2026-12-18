@@ -70,3 +70,4 @@ Write-Host "`nOra esegui nel SQL Editor di Supabase:" -ForegroundColor Cyan
 Write-Host "  set app.project_ref = '$ProjectRef';"
 Write-Host "  -- poi incolla supabase/schema.sql e supabase/schema_trigger.sql"
 Write-Host "`nBuild Android: cd android; .\gradlew.bat assembleDebug"
+Write-Host "  (richiede JAVA_HOME verso JDK 17, es. C:\Program Files\Microsoft\jdk-17...)" -ForegroundColor Gray
