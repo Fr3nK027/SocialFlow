@@ -65,5 +65,5 @@ SUPABASE_ANON_KEY=$AnonKeyValue
 Write-Host "`n[5/5] Setup completato!" -ForegroundColor Green
 Write-Host "`nOra esegui nel SQL Editor di Supabase:" -ForegroundColor Cyan
 Write-Host "  set app.project_ref = '$ProjectRef';"
-Write-Host "  -- poi incolla supabase/schema.sql"
+Write-Host "  -- poi incolla supabase/schema.sql e supabase/schema_trigger.sql"
 Write-Host "`nBuild Android: cd android; .\gradlew.bat assembleDebug"
