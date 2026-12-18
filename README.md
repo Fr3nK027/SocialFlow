@@ -6,6 +6,7 @@ Carica una volta. Scrivi una descrizione. Seleziona i social. Pubblica ovunque.
 
 ```
 supabase/schema.sql                  DB: tabelle, RLS, cron, coda pgmq
+supabase/schema_trigger.sql          Trigger updated_at su posts (da eseguire dopo schema.sql)
 supabase/functions/publish-worker/   Edge Function: OAuth + pubblicazione + worker coda
 rust/worker/                         Worker Rust (elaborazioni pesanti, chunk upload, polling)
 android/                             App Kotlin + Compose + Material3 (5 sezioni)
@@ -14,7 +15,7 @@ android/                             App Kotlin + Compose + Material3 (5 sezioni
 ## Setup (costo zero, piano Free Supabase)
 
 1. Crea progetto su supabase.com (free).
-2. Incolla `supabase/schema.sql` nel SQL Editor.
+2. Incolla `supabase/schema.sql` nel SQL Editor, poi `supabase/schema_trigger.sql` (trigger `updated_at` su posts).
 3. Crea le 4 app developer (passi sotto) e metti le chiavi:
    ```
    supabase secrets set TIKTOK_CLIENT_KEY=... TIKTOK_CLIENT_SECRET=...
