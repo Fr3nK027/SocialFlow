@@ -212,10 +212,43 @@ async fn fail_platform(client: reqwest::Client, base: &str, key: &str, pp_id: &s
     Ok(())
 }
 
+/// Stampa help e esce.
+fn print_help_and_exit() -> ! {
+    eprintln!("SocialFlow worker — processa la coda pgmq e pubblica su TikTok/YouTube/Instagram/Facebook.
+
+Uso:
+  sf-worker
+
+Variabili d'ambiente richieste:
+  SF_SUPABASE_URL      URL del progetto Supabase (es. https://xxx.supabase.co)
+  SF_SERVICE_KEY       Chiave service_role di Supabase
+
+Variabili d'ambiente opzionali (per OAuth refresh):
+  TIKTOK_CLIENT_ID     Client key TikTok
+  TIKTOK_CLIENT_SECRET Client secret TikTok
+  YOUTUBE_CLIENT_ID    Client ID Google
+  YOUTUBE_CLIENT_SECRET Client secret Google
+  GOOGLE_CLIENT_ID     Alias di YOUTUBE_CLIENT_ID
+  GOOGLE_CLIENT_SECRET Alias di YOUTUBE_CLIENT_SECRET
+  META_APP_ID          App ID Facebook/Meta
+  META_APP_SECRET      App secret Facebook/Meta
+
+Avvio rapido:
+  SF_SUPABASE_URL=https://xxx.supabase.co SF_SERVICE_KEY=eyJ... cargo run -p sf-worker");
+    std::process::exit(0);
+}
+
 #[tokio::main]
 async fn main() -> Result<(), String> {
-    let base = std::env::var("SF_SUPABASE_URL").map_err(|_| "SF_SUPABASE_URL mancante")?;
-    let key = std::env::var("SF_SERVICE_KEY").map_err(|_| "SF_SERVICE_KEY mancante")?;
+    // --help: stampa usage e esce
+    if std::env::args().any(|a| a == "--help" || a == "-h") {
+        print_help_and_exit();
+    }
+
+    let base = std::env::var("SF_SUPABASE_URL")
+        .map_err(|_| "SF_SUPABASE_URL mancante. Usa --help per vedere le variabili richieste.".to_string())?;
+    let key = std::env::var("SF_SERVICE_KEY")
+        .map_err(|_| "SF_SERVICE_KEY mancante. Usa --help per vedere le variabili richieste.".to_string())?;
     let client = reqwest::Client::new();
     
     println!("SocialFlow worker avviato. Coda: {}", QUEUE);
