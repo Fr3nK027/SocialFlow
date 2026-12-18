@@ -1,0 +1,69 @@
+# SocialFlow — multipublisher gratuito TikTok/Instagram/YouTube/Facebook
+
+Carica una volta. Scrivi una descrizione. Seleziona i social. Pubblica ovunque.
+
+## Struttura
+
+```
+supabase/schema.sql                  DB: tabelle, RLS, cron, coda pgmq
+supabase/functions/publish-worker/   Edge Function: OAuth + pubblicazione + worker coda
+rust/worker/                         Worker Rust (elaborazioni pesanti, chunk upload, polling)
+android/                             App Kotlin + Compose + Material3 (5 sezioni)
+```
+
+## Setup (costo zero, piano Free Supabase)
+
+1. Crea progetto su supabase.com (free).
+2. Incolla `supabase/schema.sql` nel SQL Editor.
+3. Crea le 4 app developer (passi sotto) e metti le chiavi:
+   ```
+   supabase secrets set TIKTOK_CLIENT_KEY=... TIKTOK_CLIENT_SECRET=...
+   supabase secrets set META_APP_ID=... META_APP_SECRET=...
+   supabase secrets set GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...
+   supabase secrets set SF_REDIRECT_BASE=https://<project>.supabase.co/functions/v1
+   ```
+4. `supabase functions deploy publish-worker --no-verify-jwt`
+5. Nell'app Android: in `android/app/build.gradle.kts` metti il tuo URL e la chiave anon Supabase, poi `./gradlew assembleDebug`.
+6. Worker Rust (opzionale, per upload pesanti): `SF_DATABASE_URL=... SF_SERVICE_KEY=... cargo run -p sf-worker`
+
+## Limiti dei piani gratuiti (da monitorare)
+
+- Supabase Free: 500MB DB, 1GB storage, 50k MAU, function invocations 500k/mese. Sufficienti per uso personale.
+- TikTok Direct Post non auditato: post in modalità privata, max 5 utenti/24h. Per post pubblici serve l'audit TikTok.
+- Instagram: richiede account Business/Creator collegato a una Facebook Page. Video = REELS con URL pubblico (signed URL 1h).
+- YouTube: da dic 2025 `videos.insert` costa 1 unit nel bucket "Video Uploads" separato (~100 upload/giorno).
+- Facebook: token pagina con `publish_actions`.
+
+## Approvazioni piattaforme
+
+**TikTok** (developers.tiktok.com): crea app → prodotto "Content Posting API" → scope `video.publish`, `user.info.basic` → redirect URI `https://<project>.supabase.co/functions/v1/publish-worker?oauth-callback&tiktok=1` (il worker usa `SF_REDIRECT_BASE`). Per post pubblici: audit.
+
+**Meta/Instagram** (developers.facebook.com): crea app Business → prodotti Instagram Graph API + Facebook Login → permessi `instagram_content_publish`, `pages_show_list`, `publish_actions` → OAuth con `META_APP_ID/SECRET`. L'utente IG deve essere Professional e collegato a una Page.
+
+**Google/YouTube** (console.cloud.google.com): abilita YouTube Data API v3 → OAuth client (TV e iOS limitati? no: Desktop) → redirect URI `https://<project>.supabase.co/functions/v1/publish-worker?oauth-callback&google=1` → scope upload + yt-analytics. Per app in "Testing" i token scadono in 7 giorni: pubblica in "Production".
+
+## Stati di pubblicazione
+
+Indipendenti per piattaforma: `draft`, `scheduled`, `uploading`, `published`, `failed`, `requires_action`. Un fallimento non blocca le altre piattaforme. Retry automatico fino a 3 tentativi (coda pgmq), poi `failed` con retry manuale.
+
+## Cosa funziona / cosa attende approvazione
+
+- Funziona subito: DB+RLS, coda, cron, Edge Function OAuth, worker Rust (compila, upload chunk TikTok, resumable YouTube, multipart IG/FB), app Android (5 sezioni, login, upload, programmazione).
+- Attende le tue chiavi API: OAuth reale delle 4 piattaforme, post reali. Test end-to-end fatti solo dopo aver creato le app developer e impostato i secrets.
+
+## Stato verifiche (18/12/2026)
+
+- `gradlew.bat assembleDebug` → BUILD SUCCESSFUL.
+- `cargo build -p sf-worker` → OK (solo warning: `post` non usato in tiktok, dipendenza `uuid` inutilizzata).
+- `deno test` Edge Function → 9/9 passati.
+- `deno check` Edge Function → OK.
+- Bug corretti: action `enqueue` mancante nell'Edge Function, YouTube URL da header Location, TikTok poll 60s, FB FormData con nome file, dedup `status=published` in worker e Edge Function, worker Rust scarica il file reale da Storage.
+- API supabase-kt 3.0.3: `sessionStatus` (StateFlow<SessionStatus>), `Order.ASCENDING/DESCENDING`, `DatePicker(state=)`, `TimePicker(state=)`, Coil 2.7.0 aggiunta.
+- `intent.data?.host` in MainActivity (non `intent.host`).
+- `@OptIn(ExperimentalMaterial3Api::class)` su Calendar/Analytics/Publish per DatePicker/TimePicker.
+
+## Shortcut noti
+
+- I post non hanno campo `media_file_id`: sia Edge Function sia worker prendono il media più recente dell'utente.
+- Analytics: nessuna sincronizzazione automatica dei dati (tabella letta vuota).
+- Account screen: manca il link OAuth "collega account" verso `?action=start`.

@@ -1,0 +1,29 @@
+# Build
+target/
+build/
+
+# IDE
+.idea/
+*.iml
+.gradle/
+local.properties
+
+# Android
+android/app/build/
+android/.cxx/
+
+# Rust
+rust/target/
+rust/**/*.pdb
+
+# Deno
+deno.lock
+
+# Secrets
+.env
+*.env.local
+keystore.properties
+
+# OS
+.DS_Store
+Thumbs.db
