@@ -145,7 +145,7 @@ footer a:hover{color:#fff}
   </a>
   <nav aria-label="Menu principale">
     <a href="#features">Funzionalità</a><a href="#api">API</a><a href="#pricing">Prezzi</a>
-    <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/Renks/SocialFlow" target="_blank" rel="noopener">GitHub</a>
   </nav>
   <a class="hbtn" href="#pricing">Inizia gratis</a>
 </header>
@@ -220,6 +220,17 @@ mutation {
   fb:      createPost(input: { channelId: <span class="s">"fb_1"</span>, content: <span class="s">"Nuovo short online…"</span>, accountId: <span class="s">"acc_1"</span> }) { id }
 }</code></pre></div>
 </section>
+<section id="setup">
+  <div class="eyebrow reveal">// Setup rapido</div>
+  <h2 class="reveal">Deploy in 5 minuti.</h2>
+  <p class="lead reveal">Script PowerShell che configura tutto: secrets Supabase, vault, project ref, app Android.</p>
+  <div class="api reveal"><pre><code><span class="c"># setup.ps1 — una volta sola</span>
+.\setup.ps1 <span class="s">-ProjectRef</span> abcdefghijklmnop <span class="s">-TikTokKey</span> xxx <span class="s">-TikTokSecret</span> xxx <span class="s">-GoogleId</span> xxx <span class="s">-GoogleSecret</span> xxx <span class="s">-MetaId</span> xxx <span class="s">-MetaSecret</span> xxx
+
+<span class="c"># Crea android/local.properties con URL + anon key Supabase</span>
+<span class="c"># Imposta CRON_SECRET casuale 32 char</span>
+<span class="c"># Deploya publish-worker Edge Function</span></code></pre></div>
+</section>
 <section id="pricing">
   <div class="eyebrow reveal">// Prezzi</div>
   <h2 class="reveal">Zero canone. Paghi solo l'infra.</h2>
@@ -233,7 +244,7 @@ mutation {
     <article class="plan glass hot reveal">
       <span class="name">SocialFlow</span><div class="price">€0<small>per sempre</small></div>
       <ul><li>TikTok, YouTube, Instagram, Facebook</li><li>Programmazione con pgmq + cron</li><li>Analytics lette dalla API di ogni piattaforma</li><li>Un solo progetto Supabase per account</li></ul>
-      <a class="btn btn--primary" href="#">Guida al deploy</a>
+      <a class="btn btn--primary" href="#setup">Guida al deploy</a>
     </article>
     <article class="plan glass reveal">
       <span class="name">Quote piattaforme</span><div class="price">€0<small>incluse</small></div>
@@ -245,7 +256,7 @@ mutation {
 </main>
 <footer>
   <span>SocialFlow — Supabase + Android, deploy sul tuo progetto.</span>
-  <span>Self-hosted · Nessun tracking · <a href="#">Documentazione</a></span>
+  <span>Self-hosted · Nessun tracking · <a href="#setup">Documentazione</a></span>
 </footer>
 <script>
 (function(){
