@@ -16,7 +16,9 @@ param(
     [Parameter(Mandatory=$true)]
     [string]$MetaId,
     [Parameter(Mandatory=$true)]
-    [string]$MetaSecret
+    [string]$MetaSecret,
+    [Parameter(Mandatory=$false)]
+    [string]$AnonKey = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -29,7 +31,7 @@ Write-Host "Project ref: $ProjectRef"
 Write-Host "CRON_SECRET generato: $CronSecret"
 
 # 1. Secrets Supabase
-Write-Host "`n[1/4] Impostazione secrets..." -ForegroundColor Yellow
+Write-Host "`n[1/5] Impostazione secrets..." -ForegroundColor Yellow
 supabase secrets set TIKTOK_CLIENT_KEY=$TikTokKey TIKTOK_CLIENT_SECRET=$TikTokSecret
 supabase secrets set GOOGLE_CLIENT_ID=$GoogleId GOOGLE_CLIENT_SECRET=$GoogleSecret
 supabase secrets set META_APP_ID=$MetaId META_APP_SECRET=$MetaSecret
@@ -37,16 +39,31 @@ supabase secrets set CRON_SECRET=$CronSecret
 supabase secrets set SF_REDIRECT_BASE="https://$ProjectRef.supabase.co/functions/v1"
 
 # 2. Vault cron_secret
-Write-Host "`n[2/4] Creazione vault cron_secret..." -ForegroundColor Yellow
+Write-Host "`n[2/5] Creazione vault cron_secret..." -ForegroundColor Yellow
 supabase db query "select vault.create_secret('$CronSecret', 'cron_secret');"
 
 # 3. Deploy Edge Function
-Write-Host "`n[3/4] Deploy Edge Function..." -ForegroundColor Yellow
+Write-Host "`n[3/5] Deploy Edge Function..." -ForegroundColor Yellow
 supabase functions deploy publish-worker --no-verify-jwt
 
-# 4. Istruzioni finali
-Write-Host "`n[4/4] Setup completato!" -ForegroundColor Green
+# 4. Android local.properties
+Write-Host "`n[4/5] Android local.properties..." -ForegroundColor Yellow
+$LocalPropsPath = "android\local.properties"
+if (Test-Path $LocalPropsPath) {
+    Write-Host "  File già esistente, salto." -ForegroundColor Gray
+} else {
+    $SupabaseUrl = "https://$ProjectRef.supabase.co"
+    $AnonKeyValue = if ($AnonKey) { $AnonKey } else { "TUO-ANON-KEY" }
+    @"
+SUPABASE_URL=$SupabaseUrl
+SUPABASE_ANON_KEY=$AnonKeyValue
+"@ | Set-Content $LocalPropsPath -Encoding UTF8
+    Write-Host "  Creato $LocalPropsPath" -ForegroundColor Green
+}
+
+# 5. Istruzioni finali
+Write-Host "`n[5/5] Setup completato!" -ForegroundColor Green
 Write-Host "`nOra esegui nel SQL Editor di Supabase:" -ForegroundColor Cyan
 Write-Host "  set app.project_ref = '$ProjectRef';"
 Write-Host "  -- poi incolla supabase/schema.sql"
-Write-Host "`nNell'app Android: modifica android/app/build.gradle.kts con il tuo URL e chiave anon."
+Write-Host "`nBuild Android: cd android; .\gradlew.bat assembleDebug"
