@@ -1,4 +1,4 @@
-# SocialFlow — setup rapido
+﻿# SocialFlow — setup rapido
 # Uso: .\setup.ps1 -ProjectRef abcdefghijklmnop -TikTokKey xxx -TikTokSecret yyy -GoogleId xxx -GoogleSecret yyy -MetaId xxx -MetaSecret yyy
 # Poi: supabase db push (oppure incolla schema.sql nel SQL Editor)
 
@@ -69,5 +69,5 @@ Write-Host "`n[5/5] Setup completato!" -ForegroundColor Green
 Write-Host "`nOra esegui nel SQL Editor di Supabase:" -ForegroundColor Cyan
 Write-Host "  set app.project_ref = '$ProjectRef';"
 Write-Host "  -- poi incolla supabase/schema.sql e supabase/schema_trigger.sql"
-Write-Host "`nBuild Android: cd android; .\gradlew.bat assembleDebug"
+Write-Host "`nBuild Android: cd android; `$env:ANDROID_HOME = \"$env:LOCALAPPDATA\Android\Sdk\"; .\gradlew.bat assembleDebug"
 Write-Host "  (richiede JAVA_HOME verso JDK 17, es. C:\Program Files\Microsoft\jdk-17...)" -ForegroundColor Gray
