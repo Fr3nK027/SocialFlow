@@ -203,12 +203,16 @@ $$);
 
 -- 2) Fa lavorare la Edge Function ogni minuto.
 -- Prima crea il secret: select vault.create_secret('una-stringa-lunga-casuale', 'cron_secret');
--- Poi sostituisci PROJECT_REF col tuo riferimento progetto (quello in https://PROJECT_REF.supabase.co).
+-- Poi imposta il project ref: set app.project_ref = 'abcdefghijklmnop'; (quello in https://abcdefghijklmnop.supabase.co)
 -- Estrai il project ref dal SF_SUPABASE_URL: es. https://abcdefghijklmnop.supabase.co → abcdefghijklmnop
 do $$
 declare
-  project_ref text := 'PROJECT_REF';  -- sostituisci con il tuo ref
+  project_ref text := current_setting('app.project_ref', true);
 begin
+  if project_ref is null or project_ref = '' then
+    raise exception 'PROJECT_REF non impostato. Esegui: set app.project_ref = ''tuo-ref-progetto''; prima di questo blocco.';
+  end if;
+  
   perform cron.schedule('process-queue', '* * * * *', format($cron$
     select net.http_post(
       url := 'https://%s.supabase.co/functions/v1/publish-worker?action=process',
