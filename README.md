@@ -31,7 +31,7 @@ android/                             App Kotlin + Compose + Material3 (5 sezioni
    ```
    Il project ref è la parte in `https://<project>.supabase.co`.
 5. `supabase functions deploy publish-worker --no-verify-jwt`
-6. Nell'app Android: in `android/app/build.gradle.kts` metti il tuo URL e la chiave anon Supabase, poi `./gradlew assembleDebug`.
+6. Copia `android/local.properties.example` in `android/local.properties`, metti il tuo project ref e la chiave anon Supabase, poi `./gradlew assembleDebug` (richiede JAVA_HOME verso JDK 17).
 7. Worker Rust (opzionale, per upload pesanti): `SF_SUPABASE_URL=https://xxx.supabase.co SF_SERVICE_KEY=eyJ... cargo run -p sf-worker`
 
 ## Limiti dei piani gratuiti (da monitorare)
