@@ -18,11 +18,11 @@ android/                             App Kotlin + Compose + Material3 (5 sezioni
 2. Incolla `supabase/schema.sql` nel SQL Editor, poi `supabase/schema_trigger.sql` (trigger `updated_at` su posts).
 3. Crea le 4 app developer (passi sotto) e metti le chiavi:
    ```
-   supabase secrets set TIKTOK_CLIENT_KEY=... TIKTOK_CLIENT_SECRET=...
-   supabase secrets set META_APP_ID=... META_APP_SECRET=...
-   supabase secrets set GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...
-   supabase secrets set CRON_SECRET=<stringa-lunga-casuale>
-   supabase secrets set SF_REDIRECT_BASE=https://<project>.supabase.co/functions/v1
+   supabase secrets set --remote TIKTOK_CLIENT_KEY=... TIKTOK_CLIENT_SECRET=...
+   supabase secrets set --remote META_APP_ID=... META_APP_SECRET=...
+   supabase secrets set --remote GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...
+   supabase secrets set --remote CRON_SECRET=<stringa-lunga-casuale>
+   supabase secrets set --remote SF_REDIRECT_BASE=https://<project>.supabase.co/functions/v1
    ```
 4. Crea il secret cron nel vault e imposta il project ref:
    ```sql
@@ -30,7 +30,7 @@ android/                             App Kotlin + Compose + Material3 (5 sezioni
    set app.project_ref = 'abcdefghijklmnop';
    ```
    Il project ref è la parte in `https://<project>.supabase.co`.
-5. `supabase functions deploy publish-worker --no-verify-jwt`
+5. `supabase functions deploy --remote publish-worker --no-verify-jwt`
 6. Copia `android/local.properties.example` in `android/local.properties`, metti il tuo project ref e la chiave anon Supabase, poi `$env:ANDROID_HOME = "C:\Users\TUO-UTENTE\AppData\Local\Android\Sdk"; ./gradlew assembleDebug` (JAVA_HOME verso JDK 17, ANDROID_HOME verso SDK).
 7. Worker Rust (opzionale, per upload pesanti): `SF_SUPABASE_URL=https://xxx.supabase.co SF_SERVICE_KEY=eyJ... cargo run -p sf-worker`
 
