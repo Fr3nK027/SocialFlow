@@ -145,19 +145,7 @@ fun PublishScreen() {
                             put("post_id", JsonPrimitive(postId)); put("run_at", JsonPrimitive(localToUtc(pickDate, pickTime)))
                         })
                     } else {
-                        withContext(Dispatchers.IO) {
-                            val jwt = Sf.client.auth.currentAccessTokenOrNull() ?: return@withContext
-                            val c = java.net.URI("${Sf.WORKER_URL}?action=enqueue").toURL().openConnection() as java.net.HttpURLConnection
-                            c.requestMethod = "POST"
-                            c.setRequestProperty("apikey", Sf.SUPABASE_KEY)
-                            c.setRequestProperty("Authorization", "Bearer $jwt")
-                            c.setRequestProperty("Content-Type", "application/json")
-                            c.doOutput = true
-                            c.outputStream.use { it.write("""{"post_id":"$postId"}""".toByteArray()) }
-                            val code = c.responseCode
-                            val body = (if (code >= 400) c.errorStream else c.inputStream)?.use { it.readBytes() }?.toString(Charsets.UTF_8) ?: ""
-                            if (code >= 400) throw RuntimeException("Worker HTTP $code: $body")
-                        }
+                        Sf.callWorker("enqueue", """{"post_id":"$postId"}""")
                     }
                     msg = "Inviato."
                 } catch (e: Exception) { msg = e.message ?: "errore" }

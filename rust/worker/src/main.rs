@@ -385,12 +385,24 @@ async fn tiktok(c: &reqwest::Client, acc: &AccountRow, post: &PostRow, file: &[u
     if mv.kind != "video" { return Err("TikTok: solo video".into()); }
     let chunk_size = 5i64 * 1024 * 1024;
     
+    // Query creator_info per privacy_level permessi
+    let creator_info: serde_json::Value = c
+        .post("https://open.tiktokapis.com/v2/post/publish/creator_info/query/")
+        .bearer_auth(&acc.access_token)
+        .json(&serde_json::json!({}))
+        .send().await.map_err(|e| e.to_string())?
+        .json().await.map_err(|e| e.to_string())?;
+    let allowed: Vec<String> = creator_info["data"]["privacy_level_options"].as_array()
+        .map(|arr| arr.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+        .unwrap_or_else(|| vec!["SELF_ONLY".to_string()]);
+    let privacy = if allowed.contains(&"PUBLIC_TO_EVERYONE".to_string()) { "PUBLIC_TO_EVERYONE" } else { "SELF_ONLY" };
+    
     // Init upload
     let init: serde_json::Value = c
         .post("https://open.tiktokapis.com/v2/post/publish/video/init/")
         .bearer_auth(&acc.access_token)
         .json(&serde_json::json!({
-            "post_info": { "title": post.caption.chars().take(150).collect::<String>(), "privacy_level": "PUBLIC_TO_EVERYONE" },
+            "post_info": { "title": post.caption.chars().take(150).collect::<String>(), "privacy_level": privacy },
             "source_info": { "source": "FILE_UPLOAD", "video_size": total, "chunk_size": chunk_size, "total_chunk_count": (total + chunk_size - 1) / chunk_size }
         }))
         .send().await.map_err(|e| e.to_string())?

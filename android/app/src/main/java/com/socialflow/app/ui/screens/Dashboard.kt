@@ -119,18 +119,9 @@ fun DashboardScreen() {
                                     TextButton(onClick = {
                                         scope.launch {
                                             try {
-                                                val jwt = Sf.client.auth.currentAccessTokenOrNull() ?: return@launch
                                                 retryError = null
                                                 val ppId = pp["id"]!!.jsonPrimitive.content
-                                                val c = java.net.URI("${Sf.WORKER_URL}?action=retry").toURL().openConnection() as java.net.HttpURLConnection
-                                                c.requestMethod = "POST"
-                                                c.setRequestProperty("Authorization", "Bearer $jwt")
-                                                c.setRequestProperty("apikey", Sf.SUPABASE_KEY)
-                                                c.setRequestProperty("Content-Type", "application/json")
-                                                c.doOutput = true
-                                                c.outputStream.use { it.write("""{"pp_id":"$ppId"}""".toByteArray()) }
-                                                val code = c.responseCode
-                                                if (code >= 400) throw RuntimeException("Retry HTTP $code")
+                                                Sf.callWorker("retry", """{"pp_id":"$ppId"}""")
                                                 loadData()
                                             } catch (e: Exception) { retryError = e.message }
                                         }
@@ -144,17 +135,8 @@ fun DashboardScreen() {
                             TextButton(onClick = {
                                 scope.launch {
                                     try {
-                                        val jwt = Sf.client.auth.currentAccessTokenOrNull() ?: return@launch
                                         cancelError = null
-                                        val c = java.net.URI("${Sf.WORKER_URL}?action=cancel").toURL().openConnection() as java.net.HttpURLConnection
-                                        c.requestMethod = "POST"
-                                        c.setRequestProperty("Authorization", "Bearer $jwt")
-                                        c.setRequestProperty("apikey", Sf.SUPABASE_KEY)
-                                        c.setRequestProperty("Content-Type", "application/json")
-                                        c.doOutput = true
-                                        c.outputStream.use { it.write("""{"post_id":"$postId"}""".toByteArray()) }
-                                        val code = c.responseCode
-                                        if (code >= 400) throw RuntimeException("Cancel HTTP $code")
+                                        Sf.callWorker("cancel", """{"post_id":"$postId"}""")
                                         loadData()
                                     } catch (e: Exception) { cancelError = e.message }
                                 }
@@ -165,17 +147,8 @@ fun DashboardScreen() {
                             TextButton(onClick = {
                                 scope.launch {
                                     try {
-                                        val jwt = Sf.client.auth.currentAccessTokenOrNull() ?: return@launch
                                         deleteError = null
-                                        val c = java.net.URI("${Sf.WORKER_URL}?action=delete").toURL().openConnection() as java.net.HttpURLConnection
-                                        c.requestMethod = "POST"
-                                        c.setRequestProperty("Authorization", "Bearer $jwt")
-                                        c.setRequestProperty("apikey", Sf.SUPABASE_KEY)
-                                        c.setRequestProperty("Content-Type", "application/json")
-                                        c.doOutput = true
-                                        c.outputStream.use { it.write("""{"post_id":"$postId"}""".toByteArray()) }
-                                        val code = c.responseCode
-                                        if (code >= 400) throw RuntimeException("Delete HTTP $code")
+                                        Sf.callWorker("delete", """{"post_id":"$postId"}""")
                                         loadData()
                                     } catch (e: Exception) { deleteError = e.message }
                                 }
@@ -249,14 +222,8 @@ fun AccountScreen() {
                         TextButton(onClick = {
                             scope.launch {
                                 try {
-                                    val jwt = Sf.client.auth.currentAccessTokenOrNull() ?: return@launch
                                     msg = ""
-                                    val r = java.net.URI("${Sf.OAUTH_BASE}?action=oauth_start&platform=${a["platform"]?.jsonPrimitive?.content}").toURL().openConnection() as java.net.HttpURLConnection
-                                    r.setRequestProperty("Authorization", "Bearer $jwt")
-                                    r.setRequestProperty("apikey", Sf.SUPABASE_KEY)
-                                    val code = r.responseCode
-                                    val body = (if (code >= 400) r.errorStream else r.inputStream)?.use { it.readBytes() }?.decodeToString() ?: ""
-                                    if (code >= 400) throw RuntimeException("OAuth HTTP $code: $body")
+                                    val body = Sf.callWorker("oauth_start&platform=${a["platform"]?.jsonPrimitive?.content}", null, Sf.OAUTH_BASE)
                                     val url = Json.parseToJsonElement(body).jsonObject["url"]!!.jsonPrimitive.content
                                     ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                                 } catch (e: Exception) { msg = "OAuth: ${e.message}" }
@@ -270,14 +237,8 @@ fun AccountScreen() {
                     OutlinedButton(onClick = {
                         scope.launch {
                             try {
-                                val jwt = Sf.client.auth.currentAccessTokenOrNull() ?: return@launch
                                 msg = ""
-                                val r = java.net.URI("${Sf.OAUTH_BASE}?action=oauth_start&platform=$p").toURL().openConnection() as java.net.HttpURLConnection
-                                r.setRequestProperty("Authorization", "Bearer $jwt")
-                                r.setRequestProperty("apikey", Sf.SUPABASE_KEY)
-                                val code = r.responseCode
-                                val body = (if (code >= 400) r.errorStream else r.inputStream)?.use { it.readBytes() }?.decodeToString() ?: ""
-                                if (code >= 400) throw RuntimeException("OAuth HTTP $code: $body")
+                                val body = Sf.callWorker("oauth_start&platform=$p", null, Sf.OAUTH_BASE)
                                 val url = Json.parseToJsonElement(body).jsonObject["url"]!!.jsonPrimitive.content
                                 ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                             } catch (e: Exception) { msg = "OAuth: ${e.message}" }
@@ -289,17 +250,7 @@ fun AccountScreen() {
                 syncing = true
                 scope.launch {
                     try {
-                        val jwt = Sf.client.auth.currentAccessTokenOrNull() ?: return@launch
-                        val c = java.net.URI("${Sf.WORKER_URL}?action=sync").toURL().openConnection() as java.net.HttpURLConnection
-                        c.requestMethod = "POST"
-                        c.setRequestProperty("Authorization", "Bearer $jwt")
-                        c.setRequestProperty("apikey", Sf.SUPABASE_KEY)
-                        c.setRequestProperty("Content-Type", "application/json")
-                        c.doOutput = true
-                        c.outputStream.use { it.write("{}".toByteArray()) }
-                        val code = c.responseCode
-                        val body = (if (code >= 400) c.errorStream else c.inputStream)?.use { it.readBytes() }?.decodeToString() ?: ""
-                        if (code >= 400) throw RuntimeException("Sync HTTP $code: $body")
+                        Sf.callWorker("sync", "{}")
                         msg = "Sync OK"
                         loadAccounts()
                     } catch (e: Exception) { msg = "Sync: ${e.message}" }

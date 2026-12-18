@@ -82,17 +82,7 @@ fun CalendarScreen() {
                         }) { Icon(Icons.Default.Edit, "Modifica") }
                         IconButton(onClick = {
                             scope.launch {
-                                val jwt = Sf.client.auth.currentAccessTokenOrNull() ?: return@launch
-                                val c = java.net.URI("${Sf.WORKER_URL}?action=delete").toURL().openConnection() as java.net.HttpURLConnection
-                                c.requestMethod = "POST"
-                                c.setRequestProperty("Authorization", "Bearer $jwt")
-                                c.setRequestProperty("apikey", Sf.SUPABASE_KEY)
-                                c.setRequestProperty("Content-Type", "application/json")
-                                c.doOutput = true
-                                c.outputStream.use { it.write("""{"post_id":"${sp["post_id"]!!.jsonPrimitive.content}"}""".toByteArray()) }
-                                val code = c.responseCode
-                                val body = (if (code >= 400) c.errorStream else c.inputStream)?.use { it.readBytes() }?.decodeToString() ?: ""
-                                if (code >= 400) throw RuntimeException("Delete HTTP $code: $body")
+                                Sf.callWorker("delete", """{"post_id":"${sp["post_id"]!!.jsonPrimitive.content}"}""")
                                 reload()
                             }
                         }) { Icon(Icons.Default.Delete, "Elimina") }
@@ -224,18 +214,8 @@ fun AnalyticsScreen() {
             syncing = true
             scope.launch {
                 try {
-                    val jwt = Sf.client.auth.currentAccessTokenOrNull() ?: return@launch
                     msg = ""
-                    val c = java.net.URI("${Sf.WORKER_URL}?action=sync").toURL().openConnection() as java.net.HttpURLConnection
-                    c.requestMethod = "POST"
-                    c.setRequestProperty("Authorization", "Bearer $jwt")
-                    c.setRequestProperty("apikey", Sf.SUPABASE_KEY)
-                    c.setRequestProperty("Content-Type", "application/json")
-                    c.doOutput = true
-                    c.outputStream.use { it.write("{}".toByteArray()) }
-                    val code = c.responseCode
-                    val body = (if (code >= 400) c.errorStream else c.inputStream)?.use { it.readBytes() }?.decodeToString() ?: ""
-                    if (code >= 400) throw RuntimeException("Sync HTTP $code: $body")
+                    Sf.callWorker("sync", "{}")
                     msg = "Sync OK"
                     load()
                 } catch (e: Exception) { msg = "Sync: ${e.message}" }
