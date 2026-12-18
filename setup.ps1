@@ -54,7 +54,10 @@ if (Test-Path $LocalPropsPath) {
 } else {
     $SupabaseUrl = "https://$ProjectRef.supabase.co"
     $AnonKeyValue = if ($AnonKey) { $AnonKey } else { "TUO-ANON-KEY" }
+    $SdkPath = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { "$env:LOCALAPPDATA\Android\Sdk" }
+    $SdkPath = $SdkPath -replace '\\', '\\'
     @"
+sdk.dir=$SdkPath
 SUPABASE_URL=$SupabaseUrl
 SUPABASE_ANON_KEY=$AnonKeyValue
 "@ | Set-Content $LocalPropsPath -Encoding UTF8
