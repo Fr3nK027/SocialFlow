@@ -61,7 +61,7 @@ Indipendenti per piattaforma: `draft`, `scheduled`, `uploading`, `published`, `f
 
 ## Stato verifiche (18/12/2026)
 
-- `gradlew.bat assembleDebug` → BUILD SUCCESSFUL.
+- `$env:ANDROID_HOME = "C:\Users\TUO-UTENTE\AppData\Local\Android\Sdk"; gradlew.bat assembleDebug` → BUILD SUCCESSFUL.
 - `cargo build -p sf-worker` → OK (solo warning: `post` non usato in tiktok, dipendenza `uuid` inutilizzata).
 - `deno test` Edge Function → 12/12 passati.
 - `deno check` Edge Function → OK.
@@ -75,3 +75,4 @@ Indipendenti per piattaforma: `draft`, `scheduled`, `uploading`, `published`, `f
 - `media_file_id` presente nello schema (`posts.media_file_id uuid references media_files(id)`), usato da Publish.kt e dal worker Rust.
 - Analytics: sincronizzazione manuale via pulsante "Sync" in Dashboard (POST `?action=sync`) e in Calendar. Sync automatica via cron non ancora attiva.
 - Account screen: OAuth presente — bottoni per piattaforma chiamano `?action=oauth_start&platform=...` e aprono il browser (Dashboard.kt righe 249-286).
+
