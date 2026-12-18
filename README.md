@@ -1,4 +1,4 @@
-# SocialFlow — multipublisher gratuito TikTok/Instagram/YouTube/Facebook
+﻿# SocialFlow — multipublisher gratuito TikTok/Instagram/YouTube/Facebook
 
 Carica una volta. Scrivi una descrizione. Seleziona i social. Pubblica ovunque.
 
@@ -31,7 +31,7 @@ android/                             App Kotlin + Compose + Material3 (5 sezioni
    ```
    Il project ref è la parte in `https://<project>.supabase.co`.
 5. `supabase functions deploy publish-worker --no-verify-jwt`
-6. Copia `android/local.properties.example` in `android/local.properties`, metti il tuo project ref e la chiave anon Supabase, poi `./gradlew assembleDebug` (richiede JAVA_HOME verso JDK 17).
+6. Copia `android/local.properties.example` in `android/local.properties`, metti il tuo project ref e la chiave anon Supabase, poi `$env:ANDROID_HOME = "C:\Users\TUO-UTENTE\AppData\Local\Android\Sdk"; ./gradlew assembleDebug` (JAVA_HOME verso JDK 17, ANDROID_HOME verso SDK).
 7. Worker Rust (opzionale, per upload pesanti): `SF_SUPABASE_URL=https://xxx.supabase.co SF_SERVICE_KEY=eyJ... cargo run -p sf-worker`
 
 ## Limiti dei piani gratuiti (da monitorare)
