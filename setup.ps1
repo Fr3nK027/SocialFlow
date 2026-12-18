@@ -32,19 +32,19 @@ Write-Host "CRON_SECRET generato: $CronSecret"
 
 # 1. Secrets Supabase
 Write-Host "`n[1/5] Impostazione secrets..." -ForegroundColor Yellow
-supabase secrets set TIKTOK_CLIENT_KEY=$TikTokKey TIKTOK_CLIENT_SECRET=$TikTokSecret
-supabase secrets set GOOGLE_CLIENT_ID=$GoogleId GOOGLE_CLIENT_SECRET=$GoogleSecret
-supabase secrets set META_APP_ID=$MetaId META_APP_SECRET=$MetaSecret
-supabase secrets set CRON_SECRET=$CronSecret
-supabase secrets set SF_REDIRECT_BASE="https://$ProjectRef.supabase.co/functions/v1"
+supabase secrets set --remote TIKTOK_CLIENT_KEY=$TikTokKey TIKTOK_CLIENT_SECRET=$TikTokSecret
+supabase secrets set --remote GOOGLE_CLIENT_ID=$GoogleId GOOGLE_CLIENT_SECRET=$GoogleSecret
+supabase secrets set --remote META_APP_ID=$MetaId META_APP_SECRET=$MetaSecret
+supabase secrets set --remote CRON_SECRET=$CronSecret
+supabase secrets set --remote SF_REDIRECT_BASE="https://$ProjectRef.supabase.co/functions/v1"
 
 # 2. Vault cron_secret
 Write-Host "`n[2/5] Creazione vault cron_secret..." -ForegroundColor Yellow
-supabase db query "select vault.create_secret('$CronSecret', 'cron_secret');"
+supabase db query --remote=$ProjectRef "select vault.create_secret('$CronSecret', 'cron_secret');"
 
 # 3. Deploy Edge Function
 Write-Host "`n[3/5] Deploy Edge Function..." -ForegroundColor Yellow
-supabase functions deploy publish-worker --no-verify-jwt
+supabase functions deploy --remote publish-worker --no-verify-jwt
 
 # 4. Android local.properties
 Write-Host "`n[4/5] Android local.properties..." -ForegroundColor Yellow
